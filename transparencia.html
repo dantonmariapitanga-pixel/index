@@ -118,10 +118,16 @@
     <select id="formaFilter" class="field"></select>
   </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-    <div data-reveal class="reveal stat glass rounded-2xl p-5">
-      <p class="text-xs text-[var(--ink-dim)] mb-1">Entradas</p>
-      <p id="totIn" class="font-display text-2xl font-semibold text-[var(--neon)] whitespace-nowrap">R$ 0,00</p>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+    <div class="space-y-3">
+      <div data-reveal class="reveal stat glass rounded-2xl p-5">
+        <p class="text-xs text-[var(--ink-dim)] mb-1">Entradas</p>
+        <p id="totIn" class="font-display text-2xl font-semibold text-[var(--neon)] whitespace-nowrap">R$ 0,00</p>
+      </div>
+      <div data-reveal class="reveal stat glass rounded-2xl p-5">
+        <p class="text-xs text-[var(--ink-dim)] mb-1">Porcentagem do Adriano (10%)</p>
+        <p id="totAdriano" class="font-display text-2xl font-semibold text-[var(--azul)] whitespace-nowrap">R$ 0,00</p>
+      </div>
     </div>
     <div data-reveal class="reveal stat glass rounded-2xl p-5">
       <p class="text-xs text-[var(--ink-dim)] mb-1">Saídas</p>
@@ -129,7 +135,7 @@
     </div>
   </div>
   <div data-reveal class="reveal stat glass rounded-2xl p-5 mt-3">
-    <p class="text-xs text-[var(--ink-dim)] mb-1">Lucro líquido <span class="opacity-70">(Entradas − Saídas)</span></p>
+    <p class="text-xs text-[var(--ink-dim)] mb-1">Lucro líquido <span class="opacity-70">(Entradas − Saídas − Porcentagem do Adriano)</span></p>
     <p id="totLucro" class="font-display text-2xl font-semibold text-[var(--ink)] whitespace-nowrap">R$ 0,00</p>
   </div>
 </section>
@@ -229,11 +235,10 @@
     { tipo: "in",  date: "2026-11-29", hora: "10:00", texto: "Pagamento de parte do Evento - 29 de Novembro", valor: 300, forma: "Dinheiro" },
     { tipo: "in",  date: "2026-11-30", hora: "09:55", texto: "Pagamento de parte do Evento - 29 de Novembro", valor: 400, forma: "Pix" },
     { tipo: "in",  date: "2026-11-30", hora: "21:00", texto: "Aluguel de campo — 1 hora", valor: 130, forma: "Pix" },
-    { tipo: "in",  date: "2026-11-30", hora: "21:00", texto: "Aluguel de campo — 1 hora", valor: 20, forma: "Dinheiro" }
+    { tipo: "in",  date: "2026-11-30", hora: "21:00", texto: "Aluguel de campo — 1 hora", valor: 20, forma: "Dinheiro" },
     { tipo: "out", date: "2026-11-30", hora: "15:06", texto: "Compra de Material P/ Obra da Casa - Depósito Tupi (Danton)", valor: 135.60, forma: "Pix" },
     { tipo: "out", date: "2026-11-30", hora: "15:25", texto: "Compra de Material P/ Obra da Casa - Depósito O Arruda (Danton)", valor: 47.84, forma: "Pix" },
-    { tipo: "in",  date: "2026-11-30", hora: "21:00", texto: "Aluguel de campo — 1 hora", valor: 20, forma: "Dinheiro" }
-    { tipo: "in",  date: "2026-11-30", hora: "22:20", texto: "Pagamento de parte do Evento (17 às 23)- 20 de Dezembro", valor: 440, forma: "Pix" },
+    { tipo: "in",  date: "2026-11-30", hora: "22:20", texto: "Pagamento de parte do Evento (17 às 23)- 20 de Dezembro", valor: 440, forma: "Pix" }
   ];
 
   const FORMAS_BASE = ["Pix","Dinheiro"];
@@ -263,7 +268,7 @@
   const rangeRow = $("rangeRow"), fromDate = $("fromDate"), toDate = $("toDate");
   const monthRow = $("monthRow"), monthSel = $("monthSel"), prevMonth = $("prevMonth"), nextMonth = $("nextMonth");
   const listEl = $("list"), emptyEl = $("empty"), byFormaEl = $("byForma");
-  const totIn = $("totIn"), totOut = $("totOut"), totLucro = $("totLucro");
+  const totIn = $("totIn"), totOut = $("totOut"), totLucro = $("totLucro"), totAdriano = $("totAdriano");
 
   let mode = "mes";   // "dia" | "intervalo" | "mes"
   let ref = new Date(); ref = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
@@ -346,7 +351,8 @@
     const sumOut = base.filter(x => x.tipo === "out").reduce((a,x) => a + x.cents, 0);
     totIn.textContent = brl(sumIn/100);
     totOut.textContent = brl(sumOut/100);
-    const lucro = sumIn - sumOut;
+    totAdriano.textContent = brl(Math.round(sumIn * 0.10)/100); // 10% das Entradas (não do líquido)
+    const lucro = sumIn - sumOut - Math.round(sumIn * 0.10);
     totLucro.textContent = brl(lucro/100);
     totLucro.style.color = lucro < 0 ? "var(--danger)" : "var(--ink)";
 
@@ -357,7 +363,11 @@
     // Saldo em caixa: acumulado até o fim do período, separado por forma (conta e dinheiro não se somam)
     const map = {}; FORMAS.forEach(f => map[f] = 0);
     upToEnd.forEach(x => { map[x.forma] = (map[x.forma] || 0) + (x.tipo === "in" ? x.cents : -x.cents); });
+    // Porcentagem do Adriano: 10% de TODAS as entradas até o fim do período, descontada sempre do Dinheiro
+    const adrAcum = Math.round(ALL.filter(x => x.date <= end && x.tipo === "in").reduce((a,x) => a + x.cents, 0) * 0.10);
+    map["Dinheiro"] = (map["Dinheiro"] || 0) - adrAcum;
     $("saldoDesc").textContent = `Posição ao final de ${fmtDate(end)}, somando também os períodos anteriores.`
+      + " O Dinheiro já está descontado da porcentagem do Adriano (10% de todas as entradas)."
       + " É o que entrou menos o que saiu. Conta (Pix) é o saldo na conta bancária; Dinheiro é o valor em espécie, guardado em mãos. Os dois nunca são somados.";
     byFormaEl.innerHTML = "";
     FORMAS.filter(f => forma === "all" || f === forma).forEach(k => addFormaRow(saldoTitle(k), map[k]));
