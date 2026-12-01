@@ -24,10 +24,14 @@
     padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
     -webkit-font-smoothing:antialiased;
     background:
-      linear-gradient(180deg, rgba(5,8,6,0.45), rgba(5,8,6,0.72) 55%, rgba(5,8,6,0.9)),
       url("https://raw.githubusercontent.com/dantonmariapitanga-pixel/index/refs/heads/main/F659C764-83F4-4848-8433-2B78DB94A555.png") repeat,
       repeating-linear-gradient(90deg, #0D2113 0px, #0D2113 54px, #123420 54px, #123420 108px);
-    background-size: auto, 1200px 1200px, auto;
+    background-size: 1200px 1200px, auto;
+  }
+  /* Película escura fixa na tela: o escurecimento não depende mais do tamanho da página */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:linear-gradient(180deg, rgba(5,8,6,0.5), rgba(5,8,6,0.62));
   }
   .font-display{font-family:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;}
   .glass{
@@ -75,7 +79,7 @@
   <div class="relative max-w-3xl mx-auto px-5 pt-[72px] pb-10 sm:pt-20 sm:pb-14 text-center">
     <img data-reveal class="reveal hero-logo" src="https://raw.githubusercontent.com/dantonmariapitanga-pixel/index/refs/heads/main/LOGO%20PORTAL%20DA%20TRANSPARENCIA.png" alt="">
     <p data-reveal class="reveal hero-text">
-      Todas as entradas e saídas registradas, com data, horário e forma de pagamento.
+      Todas as entradas e despesas registradas, com data, horário e forma de pagamento.
     </p>
   </div>
 </header>
@@ -153,7 +157,7 @@
     <div role="tablist" aria-label="Tipo de registro" class="grid grid-cols-3 gap-2 mb-5">
       <button role="tab" data-tab="all" aria-selected="true" class="tab rounded-xl py-2.5 text-sm">Tudo</button>
       <button role="tab" data-tab="in" aria-selected="false" class="tab rounded-xl py-2.5 text-sm">Entradas</button>
-      <button role="tab" data-tab="out" aria-selected="false" class="tab rounded-xl py-2.5 text-sm">Saídas</button>
+      <button role="tab" data-tab="out" aria-selected="false" class="tab rounded-xl py-2.5 text-sm">Despesas</button>
     </div>
     <div id="list" class="space-y-2.5"></div>
     <p id="empty" class="hidden text-sm text-[var(--ink-dim)] text-center py-6">Nenhum registro neste período.</p>
@@ -383,11 +387,11 @@
       left.className = "min-w-0";
       const title = document.createElement("p");
       title.className = "text-sm font-medium break-words";
-      title.textContent = x.texto || (isIn ? "Entrada" : "Saída");
+      title.textContent = x.texto || (isIn ? "Entrada" : "Despesa");
       const meta = document.createElement("p");
       meta.className = "text-xs text-[var(--ink-dim)] mt-1 flex flex-wrap items-center gap-2";
       const when = document.createElement("span");
-      when.textContent = fmtDate(x.date) + (x.hora ? " às " + x.hora : "") + " · " + (isIn ? "Entrada" : "Saída");
+      when.textContent = fmtDate(x.date) + (x.hora ? " às " + x.hora : "") + " · " + (isIn ? "Entrada" : "Despesa");
       const badge = document.createElement("span");
       badge.className = "badge"; badge.textContent = labelForma(x.forma);
       meta.appendChild(when); meta.appendChild(badge);
