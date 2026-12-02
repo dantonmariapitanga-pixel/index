@@ -142,12 +142,12 @@
   </div>
 </section>
 
-<!-- Saldo por forma de pagamento (segue o período selecionado) -->
-<section class="max-w-3xl mx-auto px-5 pb-6">
+<!-- Saldo em caixa: somente o que está na conta da empresa (Pix) -->
+<section id="saldoSection" class="max-w-3xl mx-auto px-5 pb-6">
   <div data-reveal class="reveal glass rounded-3xl p-5 sm:p-7">
     <h2 class="font-display text-lg font-semibold mb-1">Saldo em caixa</h2>
     <p id="saldoDesc" class="text-xs text-[var(--ink-dim)] mb-4"></p>
-    <div id="byForma" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    <div id="byForma" class="grid grid-cols-1 gap-3"></div>
   </div>
 </section>
 
@@ -199,6 +199,8 @@
   //   texto = descrição (entrada) ou motivo (saída)
   //   valor = número, com ponto para centavos (150 ou 44.90)
   //   forma = "Pix" (conta) ou "Dinheiro"
+  //   foraLucro = true (opcional): a saída não entra em Despesas nem no Lucro líquido,
+  //               mas continua na lista e desconta do saldo da conta
   // ============================================================
   const LANCAMENTOS = [
     { tipo: "in",  date: "2026-11-03", hora: "19:00", texto: "Aluguel de campo — 1 hora", valor: 150, forma: "Pix" },
@@ -263,20 +265,36 @@
     { tipo: "out", date: "2026-11-30", hora: "15:06", texto: "Compra de Material P/ Obra da Casa - Depósito Tupi (Danton)", valor: 135.60, forma: "Pix" },
     { tipo: "out", date: "2026-11-30", hora: "15:25", texto: "Compra de Material P/ Obra da Casa - Depósito O Arruda (Danton)", valor: 47.84, forma: "Pix" },
     { tipo: "in",  date: "2026-11-30", hora: "22:20", texto: "Pagamento de parte do Evento (17 às 23)- 20 de Dezembro", valor: 440, forma: "Pix" },
-    { tipo: "out", date: "2026-12-01", hora: "12:21", texto: "Pagamento de R$100,00 para Tráfego Pago via Google (Danton)", valor: 100, forma: "Pix" }
+    { tipo: "out", date: "2026-12-01", hora: "12:21", texto: "Pagamento de R$100,00 para Tráfego Pago via Google (Danton)", valor: 100, forma: "Pix" },
+    { tipo: "in",  date: "2026-12-01", hora: "19:00", texto: "Aluguel de campo — 1 hora", valor: 150, forma: "Dinheiro" },
+    { tipo: "in",  date: "2026-12-01", hora: "21:00", texto: "Aluguel de campo — 1 hora", valor: 150, forma: "Dinheiro" },
+    { tipo: "out", date: "2026-12-02", hora: "15:04", texto: "Manutenção de Lixadeira (Adriano)", valor: 60, forma: "Dinheiro" },
+    { tipo: "out", date: "2026-12-01", hora: "19:00", texto: "Compra de Bicarbonato - Manutenção Piscina (Adriano)", valor: 32, forma: "Dinheiro" },
+    { tipo: "in",  date: "2026-12-02", hora: "", texto: "Pagamento de parte do Evento (09 às 16) - 20 de Dezembro", valor: 300, forma: "Pix" },
+    { tipo: "out", date: "2026-12-02", hora: "", texto: "Compra de Material - Piscina e Casa (Danton)", valor: 131.80, forma: "Pix" },
+    { tipo: "out", date: "2026-12-02", hora: "", texto: "Compra de Tintas e Zarcão - Jaguar Tintas (Danton)", valor: 408.10, forma: "Pix" },
+    { tipo: "out", date: "2026-12-02", hora: "", texto: "Pix para Raul Tobias (Pedido do Dr. Antônio)", valor: 3000, forma: "Pix", foraLucro: true }
   ];
 
-  // Valores que o Adriano já devolveu do dinheiro que fica retido com ele
-  // (a espécie das locações fica fisicamente em suas mãos; ele vai repassando aos poucos).
-  // Para registrar um novo repasse, basta adicionar uma linha aqui:
+  // ------------------------------------------------------------
+  // CONTROLE DA ESPÉCIE (dinheiro com o Adriano)
+  // A contagem em espécie começa do ZERO nesta data (inclusive).
+  // Tudo que aconteceu em dinheiro ANTES dela foi zerado/acertado e não entra mais na conta.
+  // A partir daqui:
+  //   + entradas em Dinheiro somam
+  //   − saídas em Dinheiro, a porcentagem do Adriano (10% das entradas) e os repasses descontam
+  // ------------------------------------------------------------
+  const INICIO_ESPECIE = "2026-12-01";
+
+  // Repasses do Adriano (dinheiro que ele já devolveu), contados a partir de INICIO_ESPECIE.
+  // Para registrar um novo repasse, adicione uma linha:
   // { date: "AAAA-MM-DD", valor: 123.45 }
+  // (O repasse de R$ 500 de 01/12 acertou o saldo antigo, que foi zerado, por isso não está aqui.)
   const REPASSES_ADRIANO = [
-    { date: "2026-12-01", valor: 500 }
   ];
 
   const FORMAS_BASE = ["Pix","Dinheiro"];
   const labelForma = f => f;
-  const saldoTitle = f => f === "Pix" ? "Conta (Pix)" : f;
   const DIAS = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
   const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
   const brl = n => new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(n);
@@ -291,6 +309,7 @@
     tipo: l.tipo === "out" ? "out" : "in",
     date: l.date, hora: l.hora || "", texto: l.texto || "",
     forma: l.forma || "Não informada",
+    foraLucro: !!l.foraLucro,
     cents: Math.round((Number(l.valor) || 0) * 100)
   })).sort((a,b) => (b.date + b.hora).localeCompare(a.date + a.hora));
 
@@ -300,6 +319,8 @@
     cents: Math.round((Number(r.valor) || 0) * 100)
   }));
 
+  const sum = arr => arr.reduce((a,x) => a + x.cents, 0);
+
   const FORMAS = FORMAS_BASE.concat([...new Set(ALL.map(r => r.forma))].filter(f => !FORMAS_BASE.includes(f)).sort((a,b) => a.localeCompare(b,"pt-BR")));
 
   const $ = id => document.getElementById(id);
@@ -308,6 +329,7 @@
   const monthRow = $("monthRow"), monthSel = $("monthSel"), prevMonth = $("prevMonth"), nextMonth = $("nextMonth");
   const listEl = $("list"), emptyEl = $("empty"), byFormaEl = $("byForma");
   const totIn = $("totIn"), totOut = $("totOut"), totLucro = $("totLucro"), totAdriano = $("totAdriano");
+  const saldoSection = $("saldoSection");
   const adrianoSection = $("adrianoSection"), adrianoDesc = $("adrianoDesc");
   const adrDeveria = $("adrDeveria"), adrRepassado = $("adrRepassado"), adrDevendo = $("adrDevendo");
 
@@ -388,8 +410,8 @@
     const inRange = x => x.date >= r[0] && x.date <= r[1];
     const base = ALL.filter(x => inRange(x) && (forma === "all" || x.forma === forma));
 
-    const sumIn  = base.filter(x => x.tipo === "in").reduce((a,x) => a + x.cents, 0);
-    const sumOut = base.filter(x => x.tipo === "out").reduce((a,x) => a + x.cents, 0);
+    const sumIn  = sum(base.filter(x => x.tipo === "in"));
+    const sumOut = sum(base.filter(x => x.tipo === "out" && !x.foraLucro));
     totIn.textContent = brl(sumIn/100);
     totOut.textContent = brl(sumOut/100);
     totAdriano.textContent = brl(Math.round(sumIn * 0.10)/100); // 10% das Entradas (não do líquido)
@@ -397,31 +419,30 @@
     totLucro.textContent = brl(lucro/100);
     totLucro.style.color = lucro < 0 ? "var(--danger)" : "var(--ink)";
 
-    // Tudo que já aconteceu até o fim do período (inclui os dias anteriores), respeitando a forma de pagamento
     const end = r[1];
-    const upToEnd = ALL.filter(x => x.date <= end && (forma === "all" || x.forma === forma));
 
-    // Saldo em caixa: acumulado até o fim do período, separado por forma (conta e dinheiro não se somam)
-    const map = {}; FORMAS.forEach(f => map[f] = 0);
-    upToEnd.forEach(x => { map[x.forma] = (map[x.forma] || 0) + (x.tipo === "in" ? x.cents : -x.cents); });
-    // Porcentagem do Adriano: 10% de TODAS as entradas até o fim do período, descontada sempre do Dinheiro
-    const adrAcum = Math.round(ALL.filter(x => x.date <= end && x.tipo === "in").reduce((a,x) => a + x.cents, 0) * 0.10);
-    map["Dinheiro"] = (map["Dinheiro"] || 0) - adrAcum;
-    $("saldoDesc").textContent = `Posição ao final de ${fmtDate(end)}, somando também os períodos anteriores.`
-      + " O Dinheiro já está descontado da porcentagem do Adriano (10% de todas as entradas)."
-      + " É o que entrou menos o que saiu. Conta (Pix) é o saldo na conta bancária; Dinheiro é o valor em espécie, guardado em mãos. Os dois nunca são somados.";
+    // Saldo em caixa: somente o que está na conta da empresa (Pix), acumulado até o fim do período
+    const pixCents = ALL.filter(x => x.date <= end && x.forma === "Pix")
+      .reduce((a,x) => a + (x.tipo === "in" ? x.cents : -x.cents), 0);
+    $("saldoDesc").textContent = `Valor que está na conta da empresa (Pix) ao final de ${fmtDate(end)}, somando também os períodos anteriores. É o que entrou menos o que saiu.`;
     byFormaEl.innerHTML = "";
-    FORMAS.filter(f => forma === "all" || f === forma).forEach(k => addFormaRow(saldoTitle(k), map[k]));
+    addFormaRow("Conta da empresa (Pix)", pixCents);
+    saldoSection.classList.toggle("hidden", !(forma === "all" || forma === "Pix"));
 
-    // Dinheiro em espécie com o Adriano: ele guarda fisicamente o valor em "Dinheiro" (já líquido da
-    // sua porcentagem) e vai devolvendo aos poucos. Mostra quanto já devolveu e quanto ainda deve.
-    const repassadoCents = REPASSES.filter(x => x.date <= end).reduce((a,x) => a + x.cents, 0);
-    const devendoCents = map["Dinheiro"] - repassadoCents;
-    adrDeveria.textContent = brl((map["Dinheiro"] || 0)/100);
+    // Espécie com o Adriano: contagem zerada em INICIO_ESPECIE.
+    // Entradas em dinheiro somam; saídas em dinheiro, a porcentagem dele (10% das entradas) e os repasses descontam.
+    const especie = ALL.filter(x => x.date >= INICIO_ESPECIE && x.date <= end);
+    const dinIn  = sum(especie.filter(x => x.forma === "Dinheiro" && x.tipo === "in"));
+    const dinOut = sum(especie.filter(x => x.forma === "Dinheiro" && x.tipo === "out"));
+    const adrPerc = Math.round(sum(especie.filter(x => x.tipo === "in")) * 0.10);
+    const deveriaCents = dinIn - dinOut - adrPerc;
+    const repassadoCents = sum(REPASSES.filter(x => x.date >= INICIO_ESPECIE && x.date <= end));
+    const devendoCents = deveriaCents - repassadoCents;
+    adrDeveria.textContent = brl(deveriaCents/100);
     adrRepassado.textContent = brl(repassadoCents/100);
     adrDevendo.textContent = brl(devendoCents/100);
     adrDevendo.style.color = devendoCents > 0 ? "var(--danger)" : "var(--neon)";
-    adrianoDesc.textContent = `Acumulado até ${fmtDate(end)}: valor em espécie das locações que fica retido com o Adriano (já descontados os 10% dele). Mostra quanto ele já repassou e quanto ainda falta.`;
+    adrianoDesc.textContent = `Contagem iniciada do zero em ${fmtDate(INICIO_ESPECIE)}, acumulada até ${fmtDate(end)}. Entradas em dinheiro somam; despesas pagas em dinheiro, a porcentagem do Adriano (10% de todas as entradas) e os repasses são descontados. Mostra quanto deveria estar com ele, quanto já repassou e quanto ainda falta.`;
     adrianoSection.classList.toggle("hidden", !(forma === "all" || forma === "Dinheiro"));
 
     // Lista
@@ -445,6 +466,11 @@
       const badge = document.createElement("span");
       badge.className = "badge"; badge.textContent = labelForma(x.forma);
       meta.appendChild(when); meta.appendChild(badge);
+      if(x.foraLucro){
+        const fl = document.createElement("span");
+        fl.className = "badge"; fl.textContent = "Fora do lucro";
+        meta.appendChild(fl);
+      }
       left.appendChild(title); left.appendChild(meta);
 
       const val = document.createElement("span");
