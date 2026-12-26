@@ -88,7 +88,7 @@
 <!-- LOGIN -->
 <div id="loginScreen" class="fixed inset-0 z-50 items-center justify-center px-5 overflow-y-auto">
   <div class="glass rounded-3xl p-6 sm:p-8 w-full max-w-sm my-8">
-    <img class="hero-logo" style="width:240px" src="https://raw.githubusercontent.com/dantonmariapitanga-pixel/index/refs/heads/main/LOGO%20PORTAL%20DA%20TRANSPARENCIA.png" alt="Arena Plural — Portal da Transparência">
+    <img class="hero-logo" style="width:240px" width="960" height="818" decoding="async" src="https://raw.githubusercontent.com/dantonmariapitanga-pixel/index/refs/heads/main/LOGO%20PORTAL%20DA%20TRANSPARENCIA.png" alt="Arena Plural — Portal da Transparência" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'font-display text-2xl font-semibold text-center mb-5',textContent:'Arena Plural'}))">
     <h1 class="font-display text-xl font-semibold text-center mb-1">Acesso restrito</h1>
     <p class="text-sm text-[var(--ink-dim)] text-center mb-5">Entre com seu usuário e senha para acessar o portal.</p>
     <form id="loginForm" autocomplete="on" novalidate>
@@ -105,7 +105,7 @@
 <header class="relative overflow-hidden border-b border-[var(--card-border)]">
   <div class="hero-fade absolute inset-0 pointer-events-none"></div>
   <div class="relative max-w-3xl mx-auto px-5 pt-[72px] pb-10 sm:pt-20 sm:pb-14 text-center">
-    <img data-reveal class="reveal hero-logo" src="https://raw.githubusercontent.com/dantonmariapitanga-pixel/index/refs/heads/main/LOGO%20PORTAL%20DA%20TRANSPARENCIA.png" alt="">
+    <img data-reveal class="reveal hero-logo" width="960" height="818" decoding="async" src="https://raw.githubusercontent.com/dantonmariapitanga-pixel/index/refs/heads/main/LOGO%20PORTAL%20DA%20TRANSPARENCIA.png" alt="Arena Plural — Portal da Transparência" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'font-display text-2xl font-semibold text-center mb-5',textContent:'Arena Plural'}))">
     <p data-reveal class="reveal hero-text">
       Todas as entradas e despesas registradas, com data, horário e forma de pagamento.
     </p>
@@ -369,7 +369,16 @@
     { tipo: "in",  date: "2026-12-20", hora: "16:00", texto: "Pagamento do restante - Aluguel de campo de 20 de Dezembro (16:00)", valor: 60, forma: "Pix" },
     { tipo: "in",  date: "2026-12-21", hora: "20:00", texto: "Aluguel de campo — 1 hora", valor: 76, forma: "Pix" },
     { tipo: "in",  date: "2026-12-21", hora: "20:00", texto: "Complemento de valor do aluguel das 20:00", valor: 74, forma: "Dinheiro" },
-    { tipo: "out", date: "2026-12-21", hora: "", texto: "Compra de Óleo p/ Produção de Desengripante (Danton)", valor: 30, forma: "Pix" }
+    { tipo: "out", date: "2026-12-21", hora: "", texto: "Compra de Óleo p/ Produção de Desengripante (Danton)", valor: 30, forma: "Pix" },
+    { tipo: "out", date: "2026-12-22", hora: "10:57", texto: "Compra de Óleo Diesel p/ Produção de Desengripante - C3 Posto (Danton)", valor: 37.27, forma: "Pix" },
+    { tipo: "out", date: "2026-12-22", hora: "13:59", texto: "Compra de Lixas Grão 40 (Pacote) - O Arruda (Danton)", valor: 26.10, forma: "Pix" },
+    { tipo: "out", date: "2026-12-22", hora: "14:12", texto: "Compra de 4 Unidades de Lixa para Ferro - Depósito Tupi (Danton)", valor: 16, forma: "Pix" },
+    { tipo: "in",  date: "2026-12-22", hora: "21:00", texto: "Aluguel de campo — 1 hora", valor: 100, forma: "Pix" },
+    { tipo: "in",  date: "2026-12-22", hora: "21:00", texto: "Complemento de valor do aluguel das 21:00", valor: 50, forma: "Dinheiro" },
+    { tipo: "out", date: "2026-12-23", hora: "09:39", texto: "Compra de Estopas para Limpeza (Danton)", valor: 20.93, forma: "Pix" },
+    { tipo: "in",  date: "2026-12-23", hora: "17:51", texto: "Pagamento do restante do Evento - 20 de Dezembro (Manhã)", valor: 300, forma: "Pix" },
+    { tipo: "in",  date: "2026-12-23", hora: "19:00", texto: "Aluguel de campo — 1 hora", valor: 150, forma: "Pix" },
+    { tipo: "out", date: "2026-12-24", hora: "08:59", texto: "Compra de Material para Piscina (Danton)", valor: 49, forma: "Pix" }
   ];
 
   // ------------------------------------------------------------
